@@ -1,258 +1,189 @@
-#include <cstdlib>
 #include <iostream>
 #include <string>
-#include <ctime>
 #include <vector>
+#include <algorithm>
+#include <random>
+#include <cstdlib>
 #include <conio.h>
 using namespace std;
 
-
-struct Karts {
-    string nosakums;
-    string masts;
+class Karts {
+private:
+    string nosaukums;
+    string simbols;
     int vertiba;
+
+public:
+    Karts(string n, string s, int v) : nosaukums(n), simbols(s), vertiba(v) {}
+
+    string getNosaukums() const { return nosaukums; }
+    string getSimbols() const { return simbols; }
+    int getVertiba() const { return vertiba; }
 };
-    vector<Karts> speletajaRoka;
-    vector<Karts> datoraRoka;
-    vector<Karts> kava;
+class Kava {
+private:
+    vector<Karts> kartis;
 
-int izveidotKavu() {
-    string nosaukumi[] = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"};
-    string masti[] = {"Pīķis", "Kreicis", "Ercens", "Kārava"};
-    int vertibas[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11};
-    for (int i = 0; i < 13; i++) {
-        for (int j = 0; j < 4; j++) {
-            Karts karte;
-            karte.nosakums = nosaukumi[i];
-            karte.masts = masti[j];
-            karte.vertiba = vertibas[i];
-            kava.push_back(karte);
+public:
+    Kava() {
+        string nosaukumi[] = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"};
+        int vertibas[]     = { 2,   3,   4,   5,   6,   7,   8,   9,   10,  10,  10,  10,  11};
+        string simboli[]   = {"♠", "♣", "♥", "♦"};
+
+        for (int i = 0; i < 13; i++)
+            for (int j = 0; j < 4; j++)
+                kartis.push_back(Karts(nosaukumi[i], simboli[j], vertibas[i]));
+
+        shuffle(kartis.begin(), kartis.end(), mt19937(random_device{}()));
+    }
+
+    Karts vilkt() {
+        Karts karte = kartis.back();
+        kartis.pop_back();
+        return karte;
+    }
+};
+class Roka {
+private:
+    vector<Karts> kartis;
+
+public:
+    void pievienot(const Karts& karte) { kartis.push_back(karte); }
+
+    int summa() const {
+        int summa = 0, duzi = 0;
+        for (const Karts& k : kartis) {
+            summa += k.getVertiba();
+            if (k.getNosaukums() == "A") duzi++;
+        }
+        while (summa > 21 && duzi > 0) {
+            summa -= 10;
+            duzi--;
+        }
+        return summa;
+    }
+
+    void zimet(bool slept = false) const {
+        for (int rinda = 0; rinda < 5; rinda++) {
+            for (int i = 0; i < kartis.size(); i++) {
+                string n = kartis[i].getNosaukums();
+                if (n.size() == 1) n += " ";
+                bool apslepta = slept && i == 1;
+
+                if (rinda == 0)      cout << "┌───────┐ ";
+                else if (rinda == 4) cout << "└───────┘ ";
+                else if (apslepta)   cout << "│░░░░░░░│ ";
+                else if (rinda == 1) cout << "│" << n << "     │ ";
+                else if (rinda == 2) cout << "│   " << kartis[i].getSimbols() << "   │ ";
+                else                 cout << "│     " << n << "│ ";
+            }
+            cout << endl;
         }
     }
-    return kava.size();
-}
-int sajauktKavu(int n) {
-    for (int i = 0; i < n; i++) {
-        int j = rand() % n;
-        swap(kava[i], kava[j]);
+};
+class Spele {
+private:
+    Kava kava;
+    Roka speletajs, dators;
+    int uzvaras = 0, zaudejumi = 0, neizskirti = 0;
+
+    void zimetGaldu(bool sleptDatoru) {
+        system("cls");
+        cout << R"(
+           _      _ _
+          /_\  __(_) |_ ___
+         / _ \/ _| |  _/ -_)
+        /_/ \_\__|_|\__\___|
+        )" << endl;
+        cout << "Datora roka:" << endl;
+        dators.zimet(sleptDatoru);
+        if (!sleptDatoru) cout << "Datora summa: " << dators.summa() << endl;
+
+        cout << endl << "Tava roka:" << endl;
+        speletajs.zimet();
+        cout << "Tava summa: " << speletajs.summa() << endl << endl;
     }
-    return 0;
-}
-Karts vilktKarti(){
-    if (kava.empty()) {
-        cout << "Kava ir iztukšota!" << endl;
-        exit(0);
-    }
-    Karts karte = kava.back();
-    kava.pop_back();
-    return karte;
-}
 
-int aprekinatSummu(const vector<Karts>& roka) {
-    int summa = 0;
-    int duzi = 0;
-    for (int i = 0; i < roka.size(); i++) {
-        summa += roka[i].vertiba;
-        if (roka[i].nosakums == "A") duzi++;
-    }
-    while (summa > 21 && duzi > 0) {
-        summa -= 10;   // viens dūzis 11 vietā skaitās 1
-        duzi--;
-    }
-    return summa;
-}
+    bool gribVilkt() {
+        int izvele = 0;
+        while (true) {
+            zimetGaldu(true);
+            string izcelt = "\033[30;47m", parastais = "\033[0m";
+            cout << "  " << (izvele == 0 ? izcelt : parastais) << "[  VILKT KARTI  ]" << parastais
+                 << "     " << (izvele == 1 ? izcelt : parastais) << "[    NEVILKT    ]" << parastais << endl;
+            cout << endl << "  <- -> izvelies, Enter apstiprini (vai spied 1 / 2)" << endl;
 
-string simbols(const string& masts) {
-    if (masts == "Pīķis")   return "♠";
-    if (masts == "Kreicis") return "♣";
-    if (masts == "Ercens")  return "♥";
-    return "♦";
-}
-
-void zimetRoku(const vector<Karts>& roka, bool slept = false) {
-    for (int rinda = 0; rinda < 5; rinda++) {
-        for (int i = 0; i < roka.size(); i++) {
-            bool apslepta = slept && i == 1;
-            string n = roka[i].nosakums;
-            if (n.size() == 1) n += " "; 
-            string s = simbols(roka[i].masts);
-
-            if (rinda == 0) cout << "┌───────┐ ";
-            if (rinda == 1) cout << (apslepta ? "│░░░░░░░│ " : "│" + n + "     │ ");
-            if (rinda == 2) cout << (apslepta ? "│░░░░░░░│ " : "│   " + s + "   │ ");
-            if (rinda == 3) cout << (apslepta ? "│░░░░░░░│ " : "│     " + n + "│ ");
-            if (rinda == 4) cout << "└───────┘ ";
-        }
-        cout << endl;
-    }
-}
-void zimetGaldu(bool sleptDatoru){
-    system("cls");
-    cout << R"(
-   _      _ _
-  /_\  __(_) |_ ___
- / _ \/ _| |  _/ -_)
-/_/ \_\__|_|\__\___|
-)" << endl;
-    cout << "Datora roka:" << endl;
-    zimetRoku(datoraRoka, sleptDatoru);
-    if (!sleptDatoru) {
-        cout << "Datora summa: " << aprekinatSummu(datoraRoka) << endl;
-    }
-    cout << endl;
-    cout << "Tava roka:" << endl;
-    zimetRoku(speletajaRoka);
-    cout << "Tava summa: " << aprekinatSummu(speletajaRoka) << endl;
-    cout << endl;
-}
-
-void zimetPogas(int izvele) {
-    string vilkt   = "  VILKT KARTI  ";
-    string nevilkt = "    NEVILKT    ";
-    string izcelt = "\033[30;47m";
-    string parastais = "\033[0m";
-
-    cout << "  " << (izvele == 0 ? izcelt : parastais) << "[" << vilkt << "]" << parastais
-         << "     " << (izvele == 1 ? izcelt : parastais) << "[" << nevilkt << "]" << parastais << endl;
-    cout << endl << "  <- -> izvelies, Enter apstiprini (vai spied 1 / 2)" << endl;
-}
-
-int speletajaGajiens() {
-    int izvele = 0; 
-    while (true) {
-        zimetGaldu(true);
-        zimetPogas(izvele);
-
-        int taustins = _getch();
-        if (taustins == 0 || taustins == 224) {   
-            taustins = _getch();
-            if (taustins == 75) izvele = 0;        
-            if (taustins == 77) izvele = 1;        
-        } else if (taustins == 13) {               
-            break;
-        } else if (taustins == '1') {
-            izvele = 0;
-            break;
-        } else if (taustins == '2') {
-            izvele = 1;
-            break;
+            int taustins = _getch();
+            if (taustins == 0 || taustins == 224) {
+                taustins = _getch();
+                if (taustins == 75) izvele = 0;
+                if (taustins == 77) izvele = 1;
+            }
+            else if (taustins == 13)  return izvele == 0;
+            else if (taustins == '1') return true;
+            else if (taustins == '2') return false;
         }
     }
-
-    if (izvele == 0) {
-        speletajaRoka.push_back(vilktKarti());
-        return 0;
-    }
-    return -1; 
-}
-int datoraGajiens() {
-    if (aprekinatSummu(datoraRoka) >= 17) {
-        return -1;
-    }
-    datoraRoka.push_back(vilktKarti());
-    return 0;
-}
-int noteiktUzvaretaju() {
-    int speletajaSumma = aprekinatSummu(speletajaRoka);
-    int datoraSumma = aprekinatSummu(datoraRoka);
-    if (speletajaSumma > datoraSumma) {
-        cout << "Tu uzvareji!" << endl;
-        return 1;
-    } else if (speletajaSumma < datoraSumma) {
-        cout << "Dators uzvareja!" << endl;
-        return -1;
-    } else {
-        cout << "Neizskirts!" << endl;
-        return 0;
-    }
-}
-
-int spele() {
-    kava.clear();
-    speletajaRoka.clear();
-    datoraRoka.clear();
-
-    int n = izveidotKavu();
-    sajauktKavu(n);
-
-    speletajaRoka.push_back(vilktKarti());
-    speletajaRoka.push_back(vilktKarti());
-    datoraRoka.push_back(vilktKarti());
-    datoraRoka.push_back(vilktKarti());
-
-    int speletajaSumma = aprekinatSummu(speletajaRoka);
-    int datoraSumma = aprekinatSummu(datoraRoka);
-    if (speletajaSumma == 21 || datoraSumma == 21) {
+    int beigas(string teksts, int rezultats) {
         zimetGaldu(false);
-        if (speletajaSumma == 21 && datoraSumma == 21) {
-            cout << "Abiem 21! Neizskirts!" << endl;
-            return 0;
-        } else if (speletajaSumma == 21) {
-            cout << "ACITE! Tev 21. Tu uzvareji!" << endl;
-            return 1;
-        } else {
-            cout << "Datoram acite (21). Tu zaudeji!" << endl;
-            return -1;
+        cout << teksts << endl;
+        return rezultats;
+    }
+    int vienaSpele() {
+        kava = Kava();
+        speletajs = Roka();
+        dators = Roka();
+        for (int i = 0; i < 2; i++) {
+            speletajs.pievienot(kava.vilkt());
+            dators.pievienot(kava.vilkt());
         }
+
+        if (speletajs.summa() == 21 && dators.summa() == 21) return beigas("Abiem 21! Neizskirts!", 0);
+        if (speletajs.summa() == 21) return beigas("ACITE! Tev 21. Tu uzvareji!", 1);
+        if (dators.summa() == 21)    return beigas("Datoram acite (21). Tu zaudeji!", -1);
+
+        while (gribVilkt()) {
+            speletajs.pievienot(kava.vilkt());
+            if (speletajs.summa() > 21)  return beigas("Parsniegts 21. Tu zaudeji!", -1);
+            if (speletajs.summa() == 21) return beigas("Tev 21! Tu uzvareji!", 1);
+        }
+
+        while (dators.summa() < 17) {
+            dators.pievienot(kava.vilkt());
+        }
+
+        int s = speletajs.summa();
+        int d = dators.summa();
+        if (d > 21)  return beigas("Dators parsniedza 21. Tu uzvareji!", 1);
+        if (d == 21) return beigas("Datoram 21! Tu zaudeji!", -1);
+        if (s > d)   return beigas("Tu uzvareji!", 1);
+        if (s < d)   return beigas("Dators uzvareja!", -1);
+        return beigas("Neizskirts!", 0);
     }
 
-    while (true) {
-        int rezultats = speletajaGajiens();
-        if (rezultats == -1) {
-            break;
-        }
-        if (aprekinatSummu(speletajaRoka) > 21) {
-            zimetGaldu(false);
-            cout << "Parsniegts 21. Tu zaudeji!" << endl;
-            return -1;
-        }
-        if (aprekinatSummu(speletajaRoka) == 21) {  
-            zimetGaldu(false);
-            cout << "Tev 21! Tu uzvareji!" << endl;
-            return 1;
-        }
-    }
+public:
+    void sakt() {
+        char atbilde;
+        do {
+            int rezultats = vienaSpele();
+            if (rezultats == 1) uzvaras++;
+            else if (rezultats == -1) zaudejumi++;
+            else neizskirti++;
 
-    while (true) {
-        int rezultats = datoraGajiens();
-        if (rezultats == -1) {
-            break;
-        }
-        if (aprekinatSummu(datoraRoka) > 21) {
-            zimetGaldu(false);
-            cout << "Dators parsniedza 21. Tu uzvareji!" << endl;
-            return 1;
-        }
+            cout << endl << "Uzvaras: " << uzvaras << "  Zaudejumi: " << zaudejumi
+                 << "  Neizskirti: " << neizskirti << endl;
+            cout << "Spelet velreiz? (j/n): ";
+            atbilde = _getch();
+        } while (atbilde == 'j' || atbilde == 'J');
+
+        cout << "Paldies par speli!" << endl;
     }
-    zimetGaldu(false);
-    if (aprekinatSummu(datoraRoka) == 21) {
-        cout << "Datoram 21! Tu zaudeji!" << endl;
-        return -1;
-    }
-    return noteiktUzvaretaju();
-}
+};
 
 int main() {
     system("chcp 65001 > nul");
-    srand(time(0));
-
-    int uzvaras = 0, zaudejumi = 0, neizskirti = 0;
-    char atbilde;
-
-    do {
-        int rezultats = spele();
-        if (rezultats == 1) uzvaras++;
-        else if (rezultats == -1) zaudejumi++;
-        else neizskirti++;
-
-        cout << endl;
-        cout << "Uzvaras: " << uzvaras << "  Zaudejumi: " << zaudejumi
-             << "  Neizskirti: " << neizskirti << endl;
-        cout << "Spelet velreiz? (j/n): ";
-        atbilde = _getch(); 
-    } while (atbilde == 'j' || atbilde == 'J');
-
-    cout << "Paldies par speli!" << endl;
+    Spele spele;
+    spele.sakt();
     system("pause");
     return 0;
 }

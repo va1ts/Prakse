@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 910" width="1000" height="910">
+  <style>
+    .box { fill: #ffffff; stroke: #2b2b2b; stroke-width: 1.5; }
+    .head { fill: #dfe8f5; stroke: #2b2b2b; stroke-width: 1.5; }
+    .title { font: bold 17px 'Segoe UI', Arial, sans-serif; fill: #111; }
+    .m { font: 14px Consolas, 'Courier New', monospace; fill: #111; }
+    .line { fill: none; stroke: #2b2b2b; stroke-width: 1.5; }
+    .dia { fill: #2b2b2b; }
+    .mult { font: bold 13px 'Segoe UI', Arial, sans-serif; fill: #111; }
+    .role { font: italic 12px 'Segoe UI', Arial, sans-serif; fill: #444; }
+    .h1 { font: bold 20px 'Segoe UI', Arial, sans-serif; fill: #111; }
+    .leg { font: 13px 'Segoe UI', Arial, sans-serif; fill: #333; }
+  </style>
+
+  <rect width="1000" height="910" fill="#ffffff"/>
+  <text class="h1" x="500" y="34" text-anchor="middle">Acīte (Blackjack) — klašu diagramma</text>
+
+  <g transform="translate(0,50)">
+    <!-- ========== Spele ========== -->
+    <rect class="head" x="320" y="20" width="360" height="36"/>
+    <text class="title" x="500" y="44" text-anchor="middle">Spele</text>
+    <rect class="box" x="320" y="56" width="360" height="130"/>
+    <text class="m" x="332" y="76">- kava : Kava</text>
+    <text class="m" x="332" y="96">- speletajs : Roka</text>
+    <text class="m" x="332" y="116">- dators : Roka</text>
+    <text class="m" x="332" y="136">- uzvaras : int</text>
+    <text class="m" x="332" y="156">- zaudejumi : int</text>
+    <text class="m" x="332" y="176">- neizskirti : int</text>
+    <rect class="box" x="320" y="186" width="360" height="110"/>
+    <text class="m" x="332" y="206">- zimetGaldu(bool) : void</text>
+    <text class="m" x="332" y="226">- gribVilkt() : bool</text>
+    <text class="m" x="332" y="246">- beigas(string, int) : int</text>
+    <text class="m" x="332" y="266">- vienaSpele() : int</text>
+    <text class="m" x="332" y="286">+ sakt() : void</text>
+
+    <!-- ========== Kava ========== -->
+    <rect class="head" x="60" y="380" width="280" height="36"/>
+    <text class="title" x="200" y="404" text-anchor="middle">Kava</text>
+    <rect class="box" x="60" y="416" width="280" height="30"/>
+    <text class="m" x="72" y="436">- kartis : vector&lt;Karts&gt;</text>
+    <rect class="box" x="60" y="446" width="280" height="50"/>
+    <text class="m" x="72" y="466">+ Kava()</text>
+    <text class="m" x="72" y="486">+ vilkt() : Karts</text>
+
+    <!-- ========== Roka ========== -->
+    <rect class="head" x="660" y="380" width="280" height="36"/>
+    <text class="title" x="800" y="404" text-anchor="middle">Roka</text>
+    <rect class="box" x="660" y="416" width="280" height="30"/>
+    <text class="m" x="672" y="436">- kartis : vector&lt;Karts&gt;</text>
+    <rect class="box" x="660" y="446" width="280" height="70"/>
+    <text class="m" x="672" y="466">+ pievienot(Karts) : void</text>
+    <text class="m" x="672" y="486">+ summa() : int</text>
+    <text class="m" x="672" y="506">+ zimet(bool) : void</text>
+
+    <!-- ========== Karts ========== -->
+    <rect class="head" x="330" y="600" width="340" height="36"/>
+    <text class="title" x="500" y="624" text-anchor="middle">Karts</text>
+    <rect class="box" x="330" y="636" width="340" height="70"/>
+    <text class="m" x="342" y="656">- nosaukums : string</text>
+    <text class="m" x="342" y="676">- simbols : string</text>
+    <text class="m" x="342" y="696">- vertiba : int</text>
+    <rect class="box" x="330" y="706" width="340" height="90"/>
+    <text class="m" x="342" y="726">+ Karts(string, string, int)</text>
+    <text class="m" x="342" y="746">+ getNosaukums() : string</text>
+    <text class="m" x="342" y="766">+ getSimbols() : string</text>
+    <text class="m" x="342" y="786">+ getVertiba() : int</text>
+
+    <!-- ========== Savienojumi ========== -->
+    <!-- Spele -> Kava -->
+    <polygon class="dia" points="400,296 408,308 400,320 392,308"/>
+    <polyline class="line" points="400,320 400,338 200,338 200,380"/>
+    <text class="mult" x="210" y="372">1</text>
+    <text class="role" x="215" y="331">kava</text>
+
+    <!-- Spele -> Roka -->
+    <polygon class="dia" points="600,296 608,308 600,320 592,308"/>
+    <polyline class="line" points="600,320 600,338 800,338 800,380"/>
+    <text class="mult" x="810" y="372">2</text>
+    <text class="role" x="640" y="331">speletajs, dators</text>
+
+    <!-- Kava -> Karts -->
+    <polygon class="dia" points="200,496 208,508 200,520 192,508"/>
+    <polyline class="line" points="200,520 200,700 330,700"/>
+    <text class="mult" x="286" y="692">0..52</text>
+
+    <!-- Roka -> Karts -->
+    <polygon class="dia" points="800,516 808,528 800,540 792,528"/>
+    <polyline class="line" points="800,540 800,700 670,700"/>
+    <text class="mult" x="680" y="692">0..*</text>
+
+    <!-- ========== Apzīmējumi ========== -->
+    <rect x="60" y="815" width="880" height="34" fill="#f6f6f6" stroke="#bbb"/>
+    <polygon class="dia" points="80,832 88,826 96,832 88,838"/>
+    <text class="leg" x="104" y="837">kompozīcija (klase satur otru klasi)</text>
+    <text class="leg" x="400" y="837"><tspan font-weight="bold">-</tspan> private</text>
+    <text class="leg" x="500" y="837"><tspan font-weight="bold">+</tspan> public</text>
+    <text class="leg" x="600" y="837">skaitļi pie līnijām = cik objektu</text>
+  </g>
+</svg>

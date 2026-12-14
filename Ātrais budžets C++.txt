@@ -1,0 +1,3 @@
+Ātrais budžets: C++ lietotne personīgo izdevumu uzskaitei. Problēma: bankas lietotnē līdz budžeta pārskatam jāiziet vairāki soļi. Mērķis: ļaut izdevumu pievienot dažās sekundēs un uzreiz redzēt mēneša atlikumu.
+Pamatfunkcijas: ienākumu un izdevumu pievienošana, kategorijas, mēneša limits, pārskats, datu saglabāšana failā.
+Iespējamie papildinājumi, skatoties pēc sarežģītības prasībam: CSV imports, diagrammas, grafiskā saskarne. Iespējams, vēl citi.
